@@ -23,6 +23,16 @@ cargo build --release
 
 ビルドが成功すると `target\release\win-rect.exe` が生成されます。
 
+#### macOS から Windows 向けにクロスコンパイルする場合
+
+`rustup` と `mingw-w64` を導入し、`x86_64-pc-windows-gnu` ターゲットでビルドします（リンカ設定は [.cargo/config.toml](.cargo/config.toml) に記載済みです）。
+
+```zsh
+cargo build --release --target x86_64-pc-windows-gnu
+```
+
+ビルド成果物は `target/x86_64-pc-windows-gnu/release/win-rect.exe` に出力されます。
+
 ### 2. 配置と起動
 
 1. `target\release\win-rect.exe` を任意のフォルダ（例: `C:\Tools\win-rect\`）に配置します。

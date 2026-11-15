@@ -2,7 +2,7 @@ use std::mem::size_of;
 use std::path::Path;
 
 use windows::core::{w, PCWSTR};
-use windows::Win32::Foundation::{HINSTANCE, HWND, POINT};
+use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::UI::Shell::{
     ShellExecuteW, Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE,
     NOTIFYICONDATAW,
@@ -117,7 +117,7 @@ pub fn show_context_menu(hwnd: HWND) {
                 None,
             );
             // Required by MSDN so the popup menu dismisses reliably on subsequent clicks.
-            let _ = PostMessageW(hwnd, WM_NULL, Default::default(), Default::default());
+            let _ = PostMessageW(hwnd, WM_NULL, WPARAM(0), LPARAM(0));
         }
     }
 
