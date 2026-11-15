@@ -101,3 +101,11 @@ maximize  = "" # 空文字 "" にすると無効化
   * キー名のスペルミスや不正なキー文字列を検出するとエラーダイアログが表示されます。`[gap]` と `[hotkeys]` のキー名を確認してください。
 * **一部のウィンドウ（タスクマネージャーや管理者権限のターミナル等）が動かない**
   * Windows の UIPI（権限分離）により、通常権限で起動した `win-rect.exe` からは管理者権限のウィンドウを操作できません。必要な場合は `win-rect.exe` を管理者として実行してください。
+
+---
+
+## 配布・リリース
+
+* **単一バイナリ化**: [.cargo/config.toml](.cargo/config.toml) で `+crt-static` を指定しているため、MSVC ビルド時にも `vcruntime140.dll` への外部依存がない単体 `win-rect.exe` が生成されます。
+* **GitHub Actions 自動リリース**: [.github/workflows/release.yml](.github/workflows/release.yml) により、`v*` 形式のタグ（例: `v0.1.0`）を push すると `windows-latest` 上でテスト・リリースビルド・ZIP パッケージ化（`win-rect.exe` / `config.toml` / `README.md` + `.sha256`）が自動実行され、GitHub Releases へ公開されます。
+
