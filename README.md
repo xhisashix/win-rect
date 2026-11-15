@@ -9,7 +9,47 @@ Windows 向けの軽量なキーボード主導ウィンドウタイリングツ
 
 ## 導入手順
 
-### 1. ビルド（ソースからビルドする場合）
+### 1. クイックインストール（推奨・SmartScreen 警告なし）
+
+ブラウザ経由で ZIP をダウンロードすると Windows Defender SmartScreen の警告が出る場合があります。PowerShell または Scoop から導入すると、インターネット由来のブロック属性（Mark of the Web）が付かずスムーズに起動できます。
+
+#### 方法 A: PowerShell コマンドで導入
+
+Windows PowerShell を開き、以下を貼り付けて実行します（`%LOCALAPPDATA%\win-rect` に展開し、既存の `config.toml` は保持したまま起動します）。
+
+```powershell
+$dir = "$env:LOCALAPPDATA\win-rect"
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+$zip = "$env:TEMP\win-rect.zip"
+$url = (Invoke-RestMethod "https://api.github.com/repos/xhisashix/win-rect/releases/latest").assets.browser_download_url | Where-Object { $_ -like "*.zip" } | Select-Object -First 1
+Invoke-WebRequest -Uri $url -OutFile $zip
+$hadConfig = Test-Path "$dir\config.toml"
+if ($hadConfig) { Copy-Item "$dir\config.toml" "$dir\config.toml.bak" -Force }
+Expand-Archive -Path $zip -DestinationPath $dir -Force
+if ($hadConfig) { Move-Item "$dir\config.toml.bak" "$dir\config.toml" -Force }
+Remove-Item $zip -Force
+Start-Process "$dir\win-rect.exe"
+```
+
+#### 方法 B: Scoop で導入
+
+[Scoop](https://scoop.sh/) を利用している場合は、本リポジトリの [bucket/win-rect.json](bucket/win-rect.json) からインストールできます（スタートメニュー登録・`config.toml` の永続化対応）。
+
+```powershell
+scoop bucket add win-rect https://github.com/xhisashix/win-rect
+scoop install win-rect/win-rect
+```
+
+#### 方法 C: ZIP を手動ダウンロードして導入
+
+1. [Releases](https://github.com/xhisashix/win-rect/releases/latest) から `win-rect-*-x86_64-windows.zip` をダウンロードします。
+2. ZIP を右クリック →「プロパティ」→「許可する（ブロックの解除）」にチェックを入れてから任意のフォルダ（例: `C:\Tools\win-rect\`）に展開します（未解除のまま `win-rect.exe` を実行して SmartScreen が出た場合は「詳細情報 → 実行」を選択してください）。
+3. `win-rect.exe` をダブルクリックして起動し、タスクトレイにアイコンが表示されれば完了です。
+
+> [!NOTE]
+> リリースビルドはコンソールウィンドウを表示せずバックグラウンドで起動します。二重起動した場合は通知ダイアログを出して終了します。
+
+### 2. ソースからビルドする場合
 
 Windows 環境に [Rust (rustup / cargo)](https://www.rust-lang.org/) をインストールした上で、リポジトリ直下で以下を実行します。
 
@@ -32,16 +72,6 @@ cargo build --release --target x86_64-pc-windows-gnu
 ```
 
 ビルド成果物は `target/x86_64-pc-windows-gnu/release/win-rect.exe` に出力されます。
-
-### 2. 配置と起動
-
-1. `target\release\win-rect.exe` を任意のフォルダ（例: `C:\Tools\win-rect\`）に配置します。
-   * `config.toml` をカスタマイズする場合は同じフォルダにコピーしておきます（配置しない場合でも、初回起動時にデフォルトの `config.toml` が自動生成されます）。
-2. `win-rect.exe` をダブルクリックして起動します。
-3. タスクトレイ（通知領域）にアイコンが常駐すれば起動完了です。
-
-> [!NOTE]
-> リリースビルドはコンソールウィンドウを表示せずバックグラウンドで起動します。二重起動した場合は通知ダイアログを出して終了します。
 
 ### 3. Windows 起動時の自動起動設定（任意）
 
