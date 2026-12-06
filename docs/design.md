@@ -3,7 +3,7 @@
 ## 1. 概要と設計方針
 
 `win-rect` は、Windows 向けの軽量・常駐型ウィンドウタイリングユーティリティです。
-ホットキーによってアクティブウィンドウを 2 分割・3 分割（1/3・2/3）・中央配置・最大化に素早く配置し、Windows 10/11 特有の DWM（Desktop Window Manager）透明枠を補正して画面端・ウィンドウ間のギャップを 1px 単位で正確に揃えます。
+ホットキーによってアクティブウィンドウを 2 分割・3 分割（1/3・2/3）・9 対 1 分割（9/10・1/10）・中央配置・最大化に素早く配置し、Windows 10/11 特有の DWM（Desktop Window Manager）透明枠を補正して画面端・ウィンドウ間のギャップを 1px 単位で正確に揃えます。
 
 ### 技術スタックと主要方針
 
@@ -80,21 +80,27 @@ inner = 0  # ウィンドウ間の余白 (px)
 
 [hotkeys]
 # 2分割
-left_half        = "Ctrl+Alt+Left"
-right_half       = "Ctrl+Alt+Right"
+left_half         = "Ctrl+Alt+Left"
+right_half        = "Ctrl+Alt+Right"
 
 # 3分割 (1/3)
-left_third       = "Ctrl+Alt+D"
-center_third     = "Ctrl+Alt+F"
-right_third      = "Ctrl+Alt+G"
+left_third        = "Ctrl+Alt+D"
+center_third      = "Ctrl+Alt+F"
+right_third       = "Ctrl+Alt+G"
 
 # 3分割 (2/3)
-left_two_thirds  = "Ctrl+Alt+E"
-right_two_thirds = "Ctrl+Alt+T"
+left_two_thirds   = "Ctrl+Alt+E"
+right_two_thirds  = "Ctrl+Alt+T"
+
+# 9対1分割 (9/10・1/10)
+left_nine_tenths  = "Ctrl+Alt+W"
+right_nine_tenths = "Ctrl+Alt+Y"
+left_tenth        = "Ctrl+Alt+S"
+right_tenth       = "Ctrl+Alt+H"
 
 # その他
-center           = "Ctrl+Alt+C"
-maximize         = "Ctrl+Alt+Enter" # 空文字 "" で無効化可能
+center            = "Ctrl+Alt+C"
+maximize          = "Ctrl+Alt+Enter" # 空文字 "" で無効化可能
 ```
 
 * `RawConfig` / `RawGap` / `RawHotkeys` には `#[serde(deny_unknown_fields)]` を付与しており、キー名やセクション名のタイプミスはエラーとして起動時・リロード時にダイアログ通知します。
@@ -133,6 +139,10 @@ pub enum Action {
     RightThird,
     LeftTwoThirds,
     RightTwoThirds,
+    LeftNineTenths,
+    RightNineTenths,
+    LeftTenth,
+    RightTenth,
     Center,
     Maximize,
 }
@@ -161,9 +171,13 @@ pub struct Rect { pub x: i32, pub y: i32, pub width: i32, pub height: i32 }
 | `RightThird` | `avail_x + 2 * (col_w + inner)` | `avail_w - 2 * (col_w + inner)` | `avail_y` / `avail_h` |
 | `LeftTwoThirds` | `avail_x` | `2 * col_w + inner` | `avail_y` / `avail_h` |
 | `RightTwoThirds` | `avail_x + col_w + inner` | `avail_w - col_w - inner` | `avail_y` / `avail_h` |
+| `LeftNineTenths` | `avail_x` | `nine_w = (avail_w - inner) * 9 / 10` | `avail_y` / `avail_h` |
+| `RightTenth` | `avail_x + nine_w + inner` | `avail_w - nine_w - inner` | `avail_y` / `avail_h` |
+| `LeftTenth` | `avail_x` | `tenth_w = (avail_w - inner) / 10` | `avail_y` / `avail_h` |
+| `RightNineTenths` | `avail_x + tenth_w + inner` | `avail_w - tenth_w - inner` | `avail_y` / `avail_h` |
 | `Center` | `work_area.x + (work_area.width - win_w) / 2` | `win_w`（現在の見た目幅） | `work_area.y + (work_area.height - win_h) / 2` / `win_h` |
 
-* 整数除算で発生する余り（1〜2px の端数）は右端側（`RightHalf`, `RightThird`, `RightTwoThirds`）に吸収するため、右端のウィンドウが `avail_x + avail_w` にぴったり揃い、隣接ウィンドウ同士も `inner` 分だけ正確に離れます。
+* 整数除算で発生する余り（1〜2px の端数）は右端側（`RightHalf`, `RightThird`, `RightTwoThirds`, `RightTenth`, `RightNineTenths`）に吸収するため、右端のウィンドウが `avail_x + avail_w` にぴったり揃い、隣接ウィンドウ同士も `inner` 分だけ正確に離れます。
 
 ---
 
