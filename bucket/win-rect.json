@@ -1,12 +1,12 @@
 {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Lightweight Windows window tiling utility written in Rust",
     "homepage": "https://github.com/xhisashix/win-rect",
     "license": "Unknown",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/xhisashix/win-rect/releases/download/v0.1.0/win-rect-v0.1.0-x86_64-windows.zip",
-            "hash": "7ae5ac1e39b075147de5e0964c619910b2a9dd64571c7e3c5b5dba2fe3f46652"
+            "url": "https://github.com/xhisashix/win-rect/releases/download/v0.1.1/win-rect-v0.1.1-x86_64-windows.zip",
+            "hash": "68181934f92cbe0f8dee9d82ce452b8a37521d0ddc54c7dcd9f7fb7336816c79"
         }
     },
     "bin": "win-rect.exe",
