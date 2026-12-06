@@ -7,6 +7,10 @@ pub enum Action {
     RightThird,
     LeftTwoThirds,
     RightTwoThirds,
+    LeftNineTenths,
+    RightNineTenths,
+    LeftTenth,
+    RightTenth,
     Center,
     Maximize,
 }
@@ -110,6 +114,28 @@ pub fn calculate_target_rect(
             let w = (avail_w - col_w - inner).max(1);
             Rect::new(x, avail_y, w, avail_h)
         }
+        Action::LeftNineTenths => {
+            let usable_w = (avail_w - inner).max(0) as i64;
+            let nine_w = ((usable_w * 9 / 10) as i32).max(1);
+            Rect::new(avail_x, avail_y, nine_w, avail_h)
+        }
+        Action::RightTenth => {
+            let usable_w = (avail_w - inner).max(0) as i64;
+            let nine_w = ((usable_w * 9 / 10) as i32).max(1);
+            let x = avail_x + nine_w + inner;
+            let w = (avail_w - nine_w - inner).max(1);
+            Rect::new(x, avail_y, w, avail_h)
+        }
+        Action::LeftTenth => {
+            let tenth_w = ((avail_w - inner) / 10).max(1);
+            Rect::new(avail_x, avail_y, tenth_w, avail_h)
+        }
+        Action::RightNineTenths => {
+            let tenth_w = ((avail_w - inner) / 10).max(1);
+            let x = avail_x + tenth_w + inner;
+            let w = (avail_w - tenth_w - inner).max(1);
+            Rect::new(x, avail_y, w, avail_h)
+        }
         Action::Center | Action::Maximize => unreachable!(),
     };
 
@@ -178,6 +204,59 @@ mod tests {
         assert_eq!(left_two.x + left_two.width + gap.inner, right_third.x);
         assert_eq!(left_third.x + left_third.width + gap.inner, right_two.x);
         assert_eq!(right_two.x + right_two.width, work.x + work.width - gap.outer);
+    }
+
+    #[test]
+    fn nine_one_without_gap() {
+        let work = Rect::new(0, 0, 1920, 1040);
+        let gap = GapConfig { outer: 0, inner: 0 };
+
+        assert_eq!(
+            calculate_target_rect(work, gap, Action::LeftNineTenths, (800, 600)),
+            Some(Rect::new(0, 0, 1728, 1040))
+        );
+        assert_eq!(
+            calculate_target_rect(work, gap, Action::RightTenth, (800, 600)),
+            Some(Rect::new(1728, 0, 192, 1040))
+        );
+        assert_eq!(
+            calculate_target_rect(work, gap, Action::LeftTenth, (800, 600)),
+            Some(Rect::new(0, 0, 192, 1040))
+        );
+        assert_eq!(
+            calculate_target_rect(work, gap, Action::RightNineTenths, (800, 600)),
+            Some(Rect::new(192, 0, 1728, 1040))
+        );
+    }
+
+    #[test]
+    fn nine_one_with_gap_aligns_flush() {
+        let work = Rect::new(100, 40, 2560, 1400);
+        let gap = GapConfig {
+            outer: 12,
+            inner: 10,
+        };
+
+        let left_nine =
+            calculate_target_rect(work, gap, Action::LeftNineTenths, (800, 600)).unwrap();
+        let right_tenth =
+            calculate_target_rect(work, gap, Action::RightTenth, (800, 600)).unwrap();
+        let left_tenth =
+            calculate_target_rect(work, gap, Action::LeftTenth, (800, 600)).unwrap();
+        let right_nine =
+            calculate_target_rect(work, gap, Action::RightNineTenths, (800, 600)).unwrap();
+
+        let right_edge = work.x + work.width - gap.outer;
+
+        // 9:1 pair (left 9/10 + right 1/10)
+        assert_eq!(left_nine.x, work.x + gap.outer);
+        assert_eq!(left_nine.x + left_nine.width + gap.inner, right_tenth.x);
+        assert_eq!(right_tenth.x + right_tenth.width, right_edge);
+
+        // 1:9 pair (left 1/10 + right 9/10)
+        assert_eq!(left_tenth.x, work.x + gap.outer);
+        assert_eq!(left_tenth.x + left_tenth.width + gap.inner, right_nine.x);
+        assert_eq!(right_nine.x + right_nine.width, right_edge);
     }
 
     #[test]

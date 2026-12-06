@@ -1,7 +1,7 @@
 # win-rect
 
 Windows 向けの軽量なキーボード主導ウィンドウタイリングツールです。  
-トレイ常駐で動作し、2分割・3分割（1/3・2/3）・中央配置・最大化をショートカットキーで実行できます。Windows 10/11 の DWM 見えない枠（Invisible Border）を自動補正するため、隙間なく画面端に吸着します。
+トレイ常駐で動作し、2分割・3分割（1/3・2/3）・9対1分割（9/10・1/10）・中央配置・最大化をショートカットキーで実行できます。Windows 10/11 の DWM 見えない枠（Invisible Border）を自動補正するため、隙間なく画面端に吸着します。
 
 詳細な内部設計は [docs/design.md](docs/design.md) を参照してください。
 
@@ -93,6 +93,10 @@ cargo build --release --target x86_64-pc-windows-gnu
 | 右 1/3 (`right_third`) | `Ctrl+Alt+G` | 作業領域の右 1/3 に配置 |
 | 左 2/3 (`left_two_thirds`) | `Ctrl+Alt+E` | 作業領域の左 2/3 に配置 |
 | 右 2/3 (`right_two_thirds`) | `Ctrl+Alt+T` | 作業領域の右 2/3 に配置 |
+| 左 9/10 (`left_nine_tenths`) | `Ctrl+Alt+W` | 作業領域の左 9/10 に配置 |
+| 右 9/10 (`right_nine_tenths`) | `Ctrl+Alt+Y` | 作業領域の右 9/10 に配置 |
+| 左 1/10 (`left_tenth`) | `Ctrl+Alt+S` | 作業領域の左 1/10 に配置 |
+| 右 1/10 (`right_tenth`) | `Ctrl+Alt+H` | 作業領域の右 1/10 に配置 |
 | 中央配置 (`center`) | `Ctrl+Alt+C` | 現在のウィンドウサイズを維持して画面中央へ移動 |
 | 最大化 (`maximize`) | `Ctrl+Alt+Enter` | ウィンドウを最大化 |
 
@@ -147,5 +151,5 @@ maximize  = "" # 空文字 "" にすると無効化
 ## 配布・リリース
 
 * **単一バイナリ化**: [.cargo/config.toml](.cargo/config.toml) で `+crt-static` を指定しているため、MSVC ビルド時にも `vcruntime140.dll` への外部依存がない単体 `win-rect.exe` が生成されます。
-* **GitHub Actions 自動リリース**: [.github/workflows/release.yml](.github/workflows/release.yml) により、`v*` 形式のタグ（例: `v0.1.0`）を push すると `windows-latest` 上でテスト・リリースビルド・ZIP パッケージ化（`win-rect.exe` / `config.toml` / `README.md` + `.sha256`）が自動実行され、GitHub Releases へ公開されます。
+* **GitHub Actions 自動リリース**: [.github/workflows/release.yml](.github/workflows/release.yml) により、`v*` 形式のタグ（例: `v0.1.1`）を push すると `windows-latest` 上でテスト・リリースビルド・ZIP パッケージ化（`win-rect.exe` / `config.toml` / `README.md` + `.sha256`）が自動実行され、GitHub Releases への公開と `main` ブランチの [bucket/win-rect.json](bucket/win-rect.json) 更新が行われます。
 

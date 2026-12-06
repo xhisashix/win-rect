@@ -62,6 +62,14 @@ struct RawHotkeys {
     #[serde(default)]
     right_two_thirds: String,
     #[serde(default)]
+    left_nine_tenths: String,
+    #[serde(default)]
+    right_nine_tenths: String,
+    #[serde(default)]
+    left_tenth: String,
+    #[serde(default)]
+    right_tenth: String,
+    #[serde(default)]
     center: String,
     #[serde(default)]
     maximize: String,
@@ -144,6 +152,16 @@ pub fn parse_config_str(content: &str) -> Result<AppConfig, String> {
         (Action::RightThird, raw.hotkeys.right_third.as_str()),
         (Action::LeftTwoThirds, raw.hotkeys.left_two_thirds.as_str()),
         (Action::RightTwoThirds, raw.hotkeys.right_two_thirds.as_str()),
+        (
+            Action::LeftNineTenths,
+            raw.hotkeys.left_nine_tenths.as_str(),
+        ),
+        (
+            Action::RightNineTenths,
+            raw.hotkeys.right_nine_tenths.as_str(),
+        ),
+        (Action::LeftTenth, raw.hotkeys.left_tenth.as_str()),
+        (Action::RightTenth, raw.hotkeys.right_tenth.as_str()),
         (Action::Center, raw.hotkeys.center.as_str()),
         (Action::Maximize, raw.hotkeys.maximize.as_str()),
     ];
@@ -256,6 +274,57 @@ mod tests {
     fn parses_default_config() {
         let cfg = parse_config_str(DEFAULT_CONFIG_TOML).expect("default config should parse");
         assert_eq!(cfg.gap, GapConfig { outer: 0, inner: 0 });
+        assert_eq!(cfg.bindings.len(), 13);
+        assert!(cfg.bindings.contains(&(
+            Action::LeftNineTenths,
+            HotkeyBinding {
+                modifiers: MOD_CONTROL | MOD_ALT,
+                vk: b'W' as u32,
+            }
+        )));
+        assert!(cfg.bindings.contains(&(
+            Action::RightNineTenths,
+            HotkeyBinding {
+                modifiers: MOD_CONTROL | MOD_ALT,
+                vk: b'Y' as u32,
+            }
+        )));
+        assert!(cfg.bindings.contains(&(
+            Action::LeftTenth,
+            HotkeyBinding {
+                modifiers: MOD_CONTROL | MOD_ALT,
+                vk: b'S' as u32,
+            }
+        )));
+        assert!(cfg.bindings.contains(&(
+            Action::RightTenth,
+            HotkeyBinding {
+                modifiers: MOD_CONTROL | MOD_ALT,
+                vk: b'H' as u32,
+            }
+        )));
+    }
+
+    #[test]
+    fn parses_legacy_config_without_nine_one_keys() {
+        let legacy = r#"
+[gap]
+outer = 4
+inner = 6
+
+[hotkeys]
+left_half        = "Ctrl+Alt+Left"
+right_half       = "Ctrl+Alt+Right"
+left_third       = "Ctrl+Alt+D"
+center_third     = "Ctrl+Alt+F"
+right_third      = "Ctrl+Alt+G"
+left_two_thirds  = "Ctrl+Alt+E"
+right_two_thirds = "Ctrl+Alt+T"
+center           = "Ctrl+Alt+C"
+maximize         = "Ctrl+Alt+Enter"
+"#;
+        let cfg = parse_config_str(legacy).expect("legacy config should parse without error");
+        assert_eq!(cfg.gap, GapConfig { outer: 4, inner: 6 });
         assert_eq!(cfg.bindings.len(), 9);
     }
 

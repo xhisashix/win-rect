@@ -55,6 +55,7 @@ jobs:
           "$hash  $zipName" | Out-File -FilePath "$zipName.sha256" -Encoding ascii
 
           "ZIP_NAME=$zipName" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "ZIP_HASH=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
@@ -72,3 +73,39 @@ jobs:
           files: |
             ${{ env.ZIP_NAME }}
             ${{ env.ZIP_NAME }}.sha256
+
+      - name: Update Scoop manifest on main
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+
+          @'
+          import json
+          import os
+
+          path = "bucket/win-rect.json"
+          with open(path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          zip_name = os.environ["ZIP_NAME"]
+          data["version"] = tag.lstrip("v")
+          data["architecture"]["64bit"]["url"] = f"https://github.com/{repo}/releases/download/{tag}/{zip_name}"
+          data["architecture"]["64bit"]["hash"] = os.environ["ZIP_HASH"]
+
+          with open(path, "w", encoding="utf-8", newline="\n") as f:
+              json.dump(data, f, indent=4)
+              f.write("\n")
+          '@ | python -
+
+          git diff --quiet bucket/win-rect.json
+          if ($LASTEXITCODE -ne 0) {
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add bucket/win-rect.json
+            git commit -m "chore(scoop): update manifest to $($env:GITHUB_REF_NAME) [skip ci]"
+            git push origin HEAD:main
+          }
